@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}PhyloScope{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-dna"></i>
+                </div>
+
+                <div class="brand-text">
+                    <h2>PhyloScope</h2>
+                    <span>Evolutionary Intelligence</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <p class="sidebar-label">WORKSPACE</p>
+
+                <a href="{{ url_for('index') }}"
+                   class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="{{ url_for('index') }}#analysis"
+                   class="nav-link">
+                    <i class="fa-solid fa-microscope"></i>
+                    <span>New Analysis</span>
+                </a>
+
+                <a href="{{ url_for('history') }}"
+                   class="nav-link {% if request.endpoint == 'history' %}active{% endif %}">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Analysis History</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <p class="sidebar-label">TOOLS</p>
+
+                <a href="{{ url_for('index') }}#quality"
+                   class="nav-link">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Sequence Quality</span>
+                </a>
+
+                <a href="{{ url_for('index') }}#pipeline"
+                   class="nav-link">
+                    <i class="fa-solid fa-diagram-project"></i>
+                    <span>Analysis Pipeline</span>
+                </a>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-info">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <div>
+                        <strong>Research Workspace</strong>
+                        <p>Explore evolutionary relationships with confidence.</p>
+                    </div>
+                </div>
+
+                <div class="version-text">
+                    PhyloScope v1.0
+                </div>
+            </div>
+
+        </aside>
+
+
+        <!-- Main Application -->
+        <main class="main-content">
+
+            <!-- Top Navigation -->
+            <header class="topbar">
+
+                <div class="topbar-left">
+                    <button class="menu-toggle" id="menuToggle"
+                            aria-label="Toggle navigation">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+
+                    <div>
+                        <p class="breadcrumb">Bioinformatics / Workspace</p>
+                        <h3>{% block page_heading %}Dashboard{% endblock %}</h3>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="system-status">
+                        <span class="status-dot"></span>
+                        System Ready
+                    </div>
+
+                    <div class="profile-icon">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                </div>
+
+            </header>
+
+
+            <!-- Flash Messages -->
+            <div class="flash-container">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                <span>{{ message }}</span>
+                                <button class="flash-close"
+                                        onclick="this.parentElement.remove()">
+                                    &times;
+                                </button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+
+            <!-- Individual Page Content -->
+            <section class="page-content">
+                {% block content %}
+                {% endblock %}
+            </section>
+
+
+            <!-- Footer -->
+            <footer class="footer">
+                <p>© 2026 PhyloScope. From DNA sequences to explainable evolutionary insights.</p>
+                <span>Built for reproducible evolutionary analysis.</span>
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- JavaScript embedded inside HTML -->
+    <script>
+        const menuToggle = document.getElementById("menuToggle");
+        const sidebar = document.querySelector(".sidebar");
+
+        if (menuToggle && sidebar) {
+            menuToggle.addEventListener("click", function () {
+                sidebar.classList.toggle("sidebar-open");
+            });
+        }
+
+        // Automatically close flash messages
+        document.querySelectorAll(".flash-close").forEach(button => {
+            button.addEventListener("click", function () {
+                this.parentElement.remove();
+            });
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

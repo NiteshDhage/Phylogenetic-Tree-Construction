@@ -1,0 +1,615 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | PhyloScope{% endblock %}
+
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Welcome Section -->
+<section class="welcome-section">
+
+    <div class="welcome-content">
+        <span class="section-tag">
+            <i class="fa-solid fa-dna"></i>
+            BIOINFORMATICS WORKSPACE
+        </span>
+
+        <h1>
+            Explore Evolutionary
+            <span>Relationships.</span>
+        </h1>
+
+        <p>
+            Transform DNA sequences into meaningful evolutionary insights
+            through sequence quality assessment, multiple sequence alignment,
+            and phylogenetic tree construction.
+        </p>
+
+        <a href="#analysis" class="primary-button">
+            Start New Analysis
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="welcome-visual">
+        <div class="dna-circle">
+            <i class="fa-solid fa-dna"></i>
+        </div>
+        <div class="visual-decoration decoration-one"></div>
+        <div class="visual-decoration decoration-two"></div>
+    </div>
+
+</section>
+
+
+<!-- Statistics -->
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon teal">
+            <i class="fa-solid fa-microscope"></i>
+        </div>
+        <div>
+            <p>Analysis Workflow</p>
+            <h2>Automated</h2>
+            <span>End-to-end pipeline</span>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <i class="fa-solid fa-code-branch"></i>
+        </div>
+        <div>
+            <p>Tree Methods</p>
+            <h2>2 Methods</h2>
+            <span>NJ and Maximum Likelihood</span>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+            <p>Quality Assessment</p>
+            <h2>Multi-level</h2>
+            <span>Sequence and alignment checks</span>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- Analysis Workspace -->
+<section class="analysis-section" id="analysis">
+
+    <div class="section-heading">
+        <div>
+            <span class="section-tag">GET STARTED</span>
+            <h2>New Phylogenetic Analysis</h2>
+            <p>Upload DNA sequences or retrieve them using NCBI accession IDs.</p>
+        </div>
+
+        <div class="step-indicator">
+            <span class="step-number">01</span>
+            <span>Input Sequences</span>
+        </div>
+    </div>
+
+
+    <div class="analysis-card">
+
+        <form action="{{ url_for('analyze') }}"
+              method="POST"
+              enctype="multipart/form-data"
+              id="analysisForm">
+
+            <!-- Input Selection -->
+            <div class="input-section">
+
+                <h3>
+                    <i class="fa-solid fa-database"></i>
+                    Sequence Input
+                </h3>
+
+                <p class="form-description">
+                    Choose how you want to provide your DNA sequences.
+                </p>
+
+                <div class="input-options">
+
+                    <label class="input-option selected" id="uploadOption">
+                        <input type="radio"
+                               name="input_method"
+                               value="upload"
+                               checked>
+
+                        <i class="fa-solid fa-file-arrow-up"></i>
+
+                        <strong>Upload FASTA</strong>
+
+                        <span>Upload a .fasta or .fa file</span>
+                    </label>
+
+                    <label class="input-option" id="ncbiOption">
+                        <input type="radio"
+                               name="input_method"
+                               value="ncbi">
+
+                        <i class="fa-solid fa-globe"></i>
+
+                        <strong>NCBI Retrieval</strong>
+
+                        <span>Retrieve sequences using accession IDs</span>
+                    </label>
+
+                </div>
+
+
+                <!-- FASTA Upload -->
+                <div class="input-panel" id="uploadPanel">
+
+                    <label class="field-label">
+                        Upload FASTA File
+                    </label>
+
+                    <div class="upload-area" id="uploadArea">
+
+                        <input type="file"
+                               name="fasta_file"
+                               id="fastaFile"
+                               accept=".fasta,.fa,.fas,.fna,.txt">
+
+                        <div class="upload-content" id="uploadContent">
+
+                            <div class="upload-icon">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+
+                            <h4>Drag and drop your FASTA file</h4>
+
+                            <p>or click to browse your computer</p>
+
+                            <span>Supported formats: FASTA, FA, FNA</span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="selected-file" id="selectedFile"
+                         style="display:none;">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                        <span id="fileName"></span>
+                        <button type="button" id="removeFile"
+                                aria-label="Remove selected file">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                </div>
+
+
+                <!-- NCBI Input -->
+                <div class="input-panel" id="ncbiPanel" hidden>
+
+                    <label class="field-label">
+                        NCBI Accession IDs
+                    </label>
+
+                    <textarea
+                        name="accessions"
+                        id="accessions"
+                        placeholder="Example:
+NC_012920
+NC_001643
+NC_002333"
+                        rows="5"></textarea>
+
+                    <div class="input-hint">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Enter one accession ID per line or separate them
+                        with commas.
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-divider"></div>
+
+
+            <!-- Analysis Settings -->
+            <div class="input-section">
+
+                <h3>
+                    <i class="fa-solid fa-sliders"></i>
+                    Analysis Configuration
+                </h3>
+
+                <p class="form-description">
+                    Configure the phylogenetic analysis workflow.
+                </p>
+
+                <div class="settings-grid">
+
+                    <div class="form-group">
+                        <label class="field-label">
+                            Sequence Type
+                        </label>
+
+                        <select name="sequence_type" required>
+                            <option value="DNA" selected>DNA</option>
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label class="field-label">
+                            Alignment Tool
+                        </label>
+
+                        <select name="alignment_tool">
+                            <option value="mafft" selected>
+                                MAFFT
+                            </option>
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label class="field-label">
+                            Tree Construction
+                        </label>
+
+                        <select name="tree_method">
+                            <option value="both" selected>
+                                NJ + Maximum Likelihood
+                            </option>
+                            <option value="nj">
+                                Neighbor Joining
+                            </option>
+                            <option value="ml">
+                                Maximum Likelihood
+                            </option>
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label class="field-label">
+                            Bootstrap Replicates
+                        </label>
+
+                        <select name="bootstrap">
+                            <option value="100">100</option>
+                            <option value="500" selected>500</option>
+                            <option value="1000">1000</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="configuration-note">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <p>
+                        PhyloScope will perform sequence quality checks
+                        before alignment and tree construction.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- Submit -->
+            <div class="form-actions">
+
+                <div class="privacy-note">
+                    <i class="fa-solid fa-lock"></i>
+                    Your uploaded sequences will be processed locally.
+                </div>
+
+                <button type="submit" class="primary-button"
+                        id="submitButton">
+
+                    <i class="fa-solid fa-play"></i>
+                    Run Phylogenetic Analysis
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- Pipeline Overview -->
+<section class="pipeline-section" id="pipeline">
+
+    <div class="section-heading">
+        <div>
+            <span class="section-tag">HOW IT WORKS</span>
+            <h2>Analysis Pipeline</h2>
+            <p>Understand how PhyloScope converts sequences into evolutionary insights.</p>
+        </div>
+    </div>
+
+
+    <div class="pipeline-grid">
+
+        <div class="pipeline-card">
+            <div class="pipeline-icon">
+                <i class="fa-solid fa-file-import"></i>
+            </div>
+            <span class="pipeline-number">01</span>
+            <h3>Sequence Input</h3>
+            <p>Upload FASTA files or retrieve DNA sequences from NCBI.</p>
+        </div>
+
+
+        <div class="pipeline-card">
+            <div class="pipeline-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <span class="pipeline-number">02</span>
+            <h3>Quality Assessment</h3>
+            <p>Identify invalid bases, duplicates, incomplete sequences, and length differences.</p>
+        </div>
+
+
+        <div class="pipeline-card">
+            <div class="pipeline-icon">
+                <i class="fa-solid fa-align-center"></i>
+            </div>
+            <span class="pipeline-number">03</span>
+            <h3>Sequence Alignment</h3>
+            <p>Use MAFFT to identify corresponding regions across DNA sequences.</p>
+        </div>
+
+
+        <div class="pipeline-card">
+            <div class="pipeline-icon">
+                <i class="fa-solid fa-code-branch"></i>
+            </div>
+            <span class="pipeline-number">04</span>
+            <h3>Tree Construction</h3>
+            <p>Generate Neighbor-Joining and Maximum Likelihood trees.</p>
+        </div>
+
+
+        <div class="pipeline-card">
+            <div class="pipeline-icon">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <span class="pipeline-number">05</span>
+            <h3>Tree Comparison</h3>
+            <p>Compare tree topologies and examine bootstrap support.</p>
+        </div>
+
+
+        <div class="pipeline-card">
+            <div class="pipeline-icon">
+                <i class="fa-solid fa-file-pdf"></i>
+            </div>
+            <span class="pipeline-number">06</span>
+            <h3>Scientific Report</h3>
+            <p>Generate an interpretable report with results and methodology.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Quality Information -->
+<section class="quality-section" id="quality">
+
+    <div class="quality-card">
+
+        <div class="quality-content">
+            <span class="section-tag">RELIABILITY FIRST</span>
+
+            <h2>Quality before Evolutionary Interpretation</h2>
+
+            <p>
+                PhyloScope evaluates sequence and alignment quality before
+                generating phylogenetic results. This helps identify
+                potential problems that could affect downstream analysis.
+            </p>
+
+            <ul>
+                <li>
+                    <i class="fa-solid fa-check"></i>
+                    Invalid and ambiguous nucleotide detection
+                </li>
+
+                <li>
+                    <i class="fa-solid fa-check"></i>
+                    Duplicate sequence identification
+                </li>
+
+                <li>
+                    <i class="fa-solid fa-check"></i>
+                    Sequence length variation checks
+                </li>
+
+                <li>
+                    <i class="fa-solid fa-check"></i>
+                    Alignment coverage assessment
+                </li>
+            </ul>
+        </div>
+
+        <div class="quality-visual">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>QUALITY CONTROL</span>
+            <strong>Before Tree Construction</strong>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- JavaScript -->
+<script>
+
+    // Switch between FASTA upload and NCBI retrieval
+
+    const uploadOption = document.getElementById("uploadOption");
+    const ncbiOption = document.getElementById("ncbiOption");
+
+    const uploadPanel = document.getElementById("uploadPanel");
+    const ncbiPanel = document.getElementById("ncbiPanel");
+
+    function updateInputMethod() {
+
+        const selected = document.querySelector(
+            'input[name="input_method"]:checked'
+        ).value;
+
+        uploadOption.classList.toggle(
+            "selected", selected === "upload"
+        );
+
+        ncbiOption.classList.toggle(
+            "selected", selected === "ncbi"
+        );
+
+        uploadPanel.hidden = selected !== "upload";
+        ncbiPanel.hidden = selected !== "ncbi";
+    }
+
+    document.querySelectorAll(
+        'input[name="input_method"]'
+    ).forEach(input => {
+        input.addEventListener("change", updateInputMethod);
+    });
+
+
+    // FASTA file upload
+
+    const fastaFile = document.getElementById("fastaFile");
+    const uploadArea = document.getElementById("uploadArea");
+
+    const selectedFile = document.getElementById("selectedFile");
+    const fileName = document.getElementById("fileName");
+
+    function displayFile(file) {
+
+        if (!file) return;
+
+        const allowedExtensions = [
+            ".fasta", ".fa", ".fas", ".fna", ".txt"
+        ];
+
+        const extension = "." + file.name.split(".").pop().toLowerCase();
+
+        if (!allowedExtensions.includes(extension)) {
+            alert("Please select a supported FASTA file.");
+            fastaFile.value = "";
+            return;
+        }
+
+        fileName.textContent = file.name;
+        selectedFile.style.display = "flex";
+
+        uploadArea.classList.add("file-selected");
+    }
+
+    fastaFile.addEventListener("change", function () {
+        displayFile(this.files[0]);
+    });
+
+
+    // Remove selected file
+
+    document.getElementById("removeFile").addEventListener(
+        "click", function () {
+
+            fastaFile.value = "";
+            selectedFile.style.display = "none";
+
+            uploadArea.classList.remove("file-selected");
+        }
+    );
+
+
+    // Drag and drop
+
+    uploadArea.addEventListener("dragover", function (event) {
+        event.preventDefault();
+        uploadArea.classList.add("drag-active");
+    });
+
+    uploadArea.addEventListener("dragleave", function () {
+        uploadArea.classList.remove("drag-active");
+    });
+
+    uploadArea.addEventListener("drop", function (event) {
+
+        event.preventDefault();
+
+        uploadArea.classList.remove("drag-active");
+
+        const files = event.dataTransfer.files;
+
+        if (files.length > 0) {
+
+            const transfer = new DataTransfer();
+            transfer.items.add(files[0]);
+
+            fastaFile.files = transfer.files;
+
+            displayFile(files[0]);
+        }
+    });
+
+
+    // Form validation
+
+    document.getElementById("analysisForm").addEventListener(
+        "submit", function (event) {
+
+            const method = document.querySelector(
+                'input[name="input_method"]:checked'
+            ).value;
+
+            if (method === "upload" && !fastaFile.files.length) {
+                event.preventDefault();
+                alert("Please upload a FASTA file.");
+                return;
+            }
+
+            if (method === "ncbi") {
+
+                const accessionInput = document.getElementById(
+                    "accessions"
+                ).value.trim();
+
+                if (!accessionInput) {
+                    event.preventDefault();
+                    alert("Please enter at least one NCBI accession ID.");
+                    return;
+                }
+            }
+
+            const submitButton = document.getElementById(
+                "submitButton"
+            );
+
+            submitButton.disabled = true;
+            submitButton.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin"></i> Starting Analysis...';
+        }
+    );
+
+</script>
+
+{% endblock %}

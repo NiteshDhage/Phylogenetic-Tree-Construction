@@ -1,0 +1,311 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analysis History | PhyloScope{% endblock %}
+
+{% block page_heading %}Analysis History{% endblock %}
+
+{% block content %}
+
+<!-- History Header -->
+<section class="history-header">
+
+    <div>
+        <span class="section-tag">WORKSPACE RECORDS</span>
+        <h1>Analysis History</h1>
+        <p>
+            Review and access your previously completed phylogenetic analyses.
+        </p>
+    </div>
+
+    <a href="{{ url_for('index') }}" class="primary-button">
+        <i class="fa-solid fa-plus"></i>
+        New Analysis
+    </a>
+
+</section>
+
+
+<!-- History Statistics -->
+<section class="history-stats">
+
+    <div class="history-stat-card">
+        <div class="history-stat-icon">
+            <i class="fa-solid fa-folder-open"></i>
+        </div>
+
+        <div>
+            <span>Total Analyses</span>
+            <h2>{{ total_analyses }}</h2>
+        </div>
+    </div>
+
+    <div class="history-stat-card">
+        <div class="history-stat-icon completed-icon">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+
+        <div>
+            <span>Completed</span>
+            <h2>{{ completed_analyses }}</h2>
+        </div>
+    </div>
+
+    <div class="history-stat-card">
+        <div class="history-stat-icon sequence-icon">
+            <i class="fa-solid fa-dna"></i>
+        </div>
+
+        <div>
+            <span>Total Sequences Analyzed</span>
+            <h2>{{ total_sequences }}</h2>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- History Table Section -->
+<section class="history-section">
+
+    <div class="history-section-heading">
+
+        <div>
+            <h2>Previous Analyses</h2>
+            <p>Browse your saved analysis results.</p>
+        </div>
+
+        <div class="history-count">
+            {{ total_analyses }} Records
+        </div>
+
+    </div>
+
+
+    <!-- Search and Filter -->
+    <div class="history-toolbar">
+
+        <div class="history-search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+                type="text"
+                id="historySearch"
+                placeholder="Search by analysis ID..."
+                aria-label="Search analysis history"
+            >
+        </div>
+
+        <div class="history-filter">
+            <i class="fa-solid fa-filter"></i>
+
+            <select id="methodFilter" aria-label="Filter by tree method">
+                <option value="all">All Methods</option>
+                <option value="nj">Neighbor Joining</option>
+                <option value="ml">Maximum Likelihood</option>
+                <option value="both">NJ + ML</option>
+            </select>
+        </div>
+
+    </div>
+
+
+    <!-- History Table -->
+    <div class="history-table-container">
+
+        {% if analyses %}
+
+        <table class="history-table" id="historyTable">
+
+            <thead>
+                <tr>
+                    <th>Analysis ID</th>
+                    <th>Date</th>
+                    <th>Sequences</th>
+                    <th>Tree Method</th>
+                    <th>Quality Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for analysis in analyses %}
+
+                <tr class="history-row"
+                    data-id="{{ analysis.analysis_id | lower }}"
+                    data-method="{{ analysis.tree_method | lower }}">
+
+                    <td>
+                        <div class="analysis-id-cell">
+                            <div class="history-dna-icon">
+                                <i class="fa-solid fa-dna"></i>
+                            </div>
+
+                            <div>
+                                <strong>{{ analysis.analysis_id }}</strong>
+                                <small>Phylogenetic Analysis</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="history-date">
+                            {{ analysis.created_at }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <strong>{{ analysis.total_sequences }}</strong>
+                    </td>
+
+                    <td>
+                        <span class="method-label">
+                            {{ analysis.tree_method }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if analysis.quality_status == "Passed" %}
+                            <span class="history-status status-passed">
+                                <i class="fa-solid fa-check-circle"></i>
+                                Passed
+                            </span>
+
+                        {% elif analysis.quality_status == "Passed with warnings" %}
+                            <span class="history-status status-warning">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                Warnings
+                            </span>
+
+                        {% else %}
+                            <span class="history-status status-other">
+                                {{ analysis.quality_status }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a href="{{ url_for('results', analysis_id=analysis.analysis_id) }}"
+                           class="view-result-button">
+                            View Results
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <div class="no-search-results" id="noSearchResults" hidden>
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <h3>No matching analyses found</h3>
+            <p>Try a different analysis ID or tree method.</p>
+        </div>
+
+        {% else %}
+
+        <!-- Empty History State -->
+        <div class="empty-history">
+
+            <div class="empty-history-icon">
+                <i class="fa-solid fa-folder-open"></i>
+            </div>
+
+            <h3>No Analysis History Yet</h3>
+
+            <p>
+                Your completed phylogenetic analyses will appear here.
+                Start your first analysis to build your research history.
+            </p>
+
+            <a href="{{ url_for('index') }}" class="primary-button">
+                <i class="fa-solid fa-plus"></i>
+                Start First Analysis
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- History Information -->
+<section class="history-information">
+
+    <div class="history-info-icon">
+        <i class="fa-solid fa-circle-info"></i>
+    </div>
+
+    <div>
+        <strong>About Analysis History</strong>
+        <p>
+            Analysis records are loaded from the saved JSON result files
+            in your local PhyloScope results directory. Keep the original
+            result files to retain access to previous analyses.
+        </p>
+    </div>
+
+</section>
+
+
+<!-- JavaScript -->
+<script>
+
+    const searchInput = document.getElementById("historySearch");
+    const methodFilter = document.getElementById("methodFilter");
+
+    const historyRows = document.querySelectorAll(".history-row");
+    const noSearchResults = document.getElementById("noSearchResults");
+
+    function filterHistory() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const selectedMethod = methodFilter.value.toLowerCase();
+
+        let visibleCount = 0;
+
+        historyRows.forEach(row => {
+
+            const analysisID = row.dataset.id;
+            const analysisMethod = row.dataset.method;
+
+            const matchesSearch = analysisID.includes(searchValue);
+
+            const matchesMethod =
+                selectedMethod === "all" ||
+                analysisMethod.includes(selectedMethod);
+
+            const visible = matchesSearch && matchesMethod;
+
+            row.style.display = visible ? "" : "none";
+
+            if (visible) {
+                visibleCount++;
+            }
+
+        });
+
+        if (noSearchResults) {
+            noSearchResults.hidden = visibleCount !== 0;
+        }
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener("input", filterHistory);
+    }
+
+    if (methodFilter) {
+        methodFilter.addEventListener("change", filterHistory);
+    }
+
+</script>
+
+{% endblock %}
